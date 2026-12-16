@@ -42,6 +42,54 @@
   updateScrollUI();
   backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
 
+  // Play short, silent science clips only while they are visible.
+  const autoplayClips = $$('video[data-autoplay]');
+  if (!reduceMotion && autoplayClips.length) {
+    autoplayClips.forEach(clip => {
+      const tryPlayClip = () => {
+        if (document.visibilityState !== 'visible') return;
+        const playResult = clip.play();
+        if (playResult && typeof playResult.catch === 'function') playResult.catch(() => {});
+      };
+      if ('IntersectionObserver' in window) {
+        const clipObserver = new IntersectionObserver(entries => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) tryPlayClip();
+            else clip.pause();
+          });
+        }, { threshold: 0.18 });
+        clipObserver.observe(clip);
+      } else {
+        tryPlayClip();
+      }
+      document.addEventListener('visibilitychange', tryPlayClip);
+    });
+  }
+
+    // Lightweight image parallax: only update visible photos, and only once per animation frame.
+  const parallaxItems = $$('[data-parallax]');
+  let parallaxPending = false;
+  const updateParallax = () => {
+    if (reduceMotion) return;
+    const viewportCenter = window.innerHeight * 0.5;
+    parallaxItems.forEach(item => {
+      const rect = item.getBoundingClientRect();
+      if (rect.bottom < -80 || rect.top > window.innerHeight + 80) return;
+      const speed = Number(item.dataset.parallax) || 0.05;
+      const offset = clamp((viewportCenter - (rect.top + rect.height * 0.5)) * speed, -24, 24);
+      item.style.setProperty('--scroll-offset', `${offset.toFixed(1)}px`);
+    });
+    parallaxPending = false;
+  };
+  const requestParallax = () => {
+    if (parallaxPending || reduceMotion) return;
+    parallaxPending = true;
+    window.requestAnimationFrame(updateParallax);
+  };
+  window.addEventListener('scroll', requestParallax, { passive: true });
+  window.addEventListener('resize', requestParallax, { passive: true });
+  requestParallax();
+
   // Reveal blocks when they enter the viewport.
   const revealItems = $$('[data-reveal]');
   const staggerGroups = $$('[data-stagger]');
@@ -214,10 +262,18 @@
   const sampleLabel = $('#sampleLabel');
   const dehydrateButton = $('#dehydrateBtn');
   const rehydrateButton = $('#rehydrateBtn');
+  let hydrationTransitionTimer = 0;
   const setHydrationState = (hydrated, animate = true) => {
     if (!hydrationVisual) return;
+    window.clearTimeout(hydrationTransitionTimer);
+    hydrationVisual.classList.remove('is-transitioning');
     hydrationVisual.classList.toggle('is-white', !hydrated);
     hydrationVisual.dataset.state = hydrated ? 'hydrated' : 'anhydrous';
+    if (animate && !reduceMotion) {
+      // Brief intermediate wet-crystal stage makes the change feel continuous.
+      hydrationVisual.classList.add('is-transitioning');
+      hydrationTransitionTimer = window.setTimeout(() => hydrationVisual.classList.remove('is-transitioning'), 680);
+    }
     if (hydrationStatus) hydrationStatus.textContent = hydrated ? 'Синий кристаллогидрат' : 'Белый безводный сульфат меди';
     if (hydrationDescription) hydrationDescription.textContent = hydrated
       ? 'Пять молекул кристаллизационной воды входят в структуру кристалла — поэтому пентагидрат имеет характерный синий цвет.'
@@ -236,104 +292,4 @@
   dehydrateButton?.addEventListener('click', () => setHydrationState(false));
   rehydrateButton?.addEventListener('click', () => setHydrationState(true));
   setHydrationState(true, false);
-
-  // Three-question knowledge check.
-  const quizQuestions = [
-    {
-      question: 'Почему кристаллы медного купороса имеют синий цвет?',
-      answers: ['Из-за искусственного красителя', 'Из-за строения гидратированного соединения меди', 'Из-за пыли на поверхности'],
-      correct: 1,
-      explanation: 'Синий цвет характерен для пентагидрата сульфата меди(II), в структуру которого входит кристаллизационная вода.'
-    },
-    {
-      question: 'Что произойдёт, если поместить железо в раствор CuSO₄?',
-      answers: ['Железо вытеснит медь из раствора', 'Раствор мгновенно станет бесцветным', 'Ничего не произойдёт'],
-      correct: 0,
-      explanation: 'Железо активнее меди: оно окисляется до Fe²⁺, а медь выделяется на поверхности.'
-    },
-    {
-      question: 'Что показывает формула CuSO₄·5H₂O?',
-      answers: ['В кристалле пять атомов меди', 'В веществе пять молекул кристаллизационной воды', 'В растворе пять разных солей'],
-      correct: 1,
-      explanation: 'Пять молекул воды входят в кристаллическую структуру пентагидрата.'
-    }
-  ];
-  const quizQuestion = $('#quizQuestion');
-  const quizOptions = $('#quizOptions');
-  const quizFeedback = $('#quizFeedback');
-  const quizNext = $('#quizNext');
-  const quizCounter = $('#quizCounter');
-  const quizScore = $('#quizScore');
-  const quizProgress = $('#quizProgress');
-  let quizIndex = 0;
-  let score = 0;
-  let answered = false;
-  let finished = false;
-  const renderQuiz = () => {
-    const item = quizQuestions[quizIndex];
-    answered = false;
-    finished = false;
-    quizCounter.textContent = `ВОПРОС ${String(quizIndex + 1).padStart(2, '0')} / 03`;
-    quizScore.textContent = String(score);
-    quizProgress.style.width = `${(quizIndex / quizQuestions.length) * 100}%`;
-    quizQuestion.textContent = item.question;
-    quizFeedback.textContent = '';
-    quizFeedback.className = 'quiz-feedback';
-    quizOptions.innerHTML = '';
-    item.answers.forEach((answer, index) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'quiz-option';
-      button.dataset.answer = String(index);
-      const letter = document.createElement('span');
-      letter.textContent = String.fromCharCode(65 + index);
-      button.append(letter, document.createTextNode(answer));
-      button.addEventListener('click', () => chooseAnswer(index));
-      quizOptions.append(button);
-    });
-    quizNext.disabled = true;
-    quizNext.innerHTML = 'Следующий вопрос <span>→</span>';
-  };
-  const chooseAnswer = selected => {
-    if (answered || finished) return;
-    answered = true;
-    const item = quizQuestions[quizIndex];
-    const correct = selected === item.correct;
-    if (correct) score += 1;
-    [...quizOptions.children].forEach((button, index) => {
-      button.disabled = true;
-      if (index === item.correct) button.classList.add('is-correct');
-      if (index === selected && !correct) button.classList.add('is-wrong');
-    });
-    quizScore.textContent = String(score);
-    quizFeedback.textContent = `${correct ? '✓ Верно! ' : 'Не совсем. '} ${item.explanation}`;
-    quizFeedback.classList.add(correct ? 'is-correct' : 'is-wrong');
-    quizNext.disabled = false;
-    if (quizIndex === quizQuestions.length - 1) quizNext.innerHTML = 'Узнать результат <span>→</span>';
-  };
-  quizNext?.addEventListener('click', () => {
-    if (finished) {
-      quizIndex = 0;
-      score = 0;
-      quizNext.onclick = null;
-      renderQuiz();
-      return;
-    }
-    if (!answered) return;
-    if (quizIndex < quizQuestions.length - 1) {
-      quizIndex += 1;
-      renderQuiz();
-      return;
-    }
-    finished = true;
-    quizProgress.style.width = '100%';
-    quizCounter.textContent = 'РЕЗУЛЬТАТ';
-    quizQuestion.textContent = score === 3 ? 'Идеально! Ты отлично разобрался.' : score === 2 ? 'Очень хорошо! Почти все ответы верны.' : 'Хорошее начало — теперь ты знаешь больше.';
-    quizOptions.innerHTML = '';
-    quizFeedback.className = 'quiz-feedback is-correct';
-    quizFeedback.textContent = `Твой результат: ${score} из 3. ${score === 3 ? 'Все ключевые идеи усвоены!' : 'Вернись к разделам выше и попробуй ещё раз.'}`;
-    quizNext.disabled = false;
-    quizNext.innerHTML = 'Пройти ещё раз <span>↻</span>';
-  });
-  renderQuiz();
 })();

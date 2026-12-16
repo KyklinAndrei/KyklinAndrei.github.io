@@ -11,6 +11,9 @@
   <meta property="og:image" content="assets/images/crystals.webp">
   <title>Медный купорос — химия в цвете</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/images/crystals.webp" fetchpriority="high">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script src="assets/js/main.js" defer></script>
@@ -33,14 +36,14 @@
       <a href="#properties">Свойства</a>
       <a href="#uses">Применение</a>
       <a href="#reactions">Реакции</a>
-      <a href="#quiz">Проверить себя</a>
+      <a href="#safety">Безопасность</a>
     </nav>
     <a class="header-cta" href="#lab">В лабораторию <span aria-hidden="true">↗</span></a>
   </header>
 
   <main id="top">
     <section class="hero section-shell" aria-labelledby="heroTitle">
-      <div class="hero-copy" data-reveal>
+      <div class="hero-copy" data-reveal="left">
         <div class="eyebrow"><span class="eyebrow-dot"></span> Химия вокруг нас <span class="eyebrow-line"></span> 01 / 05</div>
         <h1 id="heroTitle">Медный<br><span class="title-gradient">купорос</span><span class="title-period">.</span></h1>
         <p class="hero-lead">Синие кристаллы, которые умеют менять цвет, вступать в реакции и рассказывать о химии больше, чем кажется на первый взгляд.</p>
@@ -55,7 +58,7 @@
         </div>
         <div class="hero-footnote"><span class="footnote-pulse"></span> Исследуй. Наблюдай. Запоминай.</div>
       </div>
-      <div class="hero-visual" id="heroVisual" data-reveal data-delay="120">
+      <div class="hero-visual" id="heroVisual" data-reveal="zoom" data-delay="120">
         <div class="hero-orbit orbit-a"></div>
         <div class="hero-orbit orbit-b"></div>
         <div class="hero-glow"></div>
@@ -73,25 +76,25 @@
         <h2 id="quickTitle">Три открытия<br>за <span class="text-cyan">30 секунд</span></h2>
       </div>
       <div class="quickfacts-grid" data-stagger>
-        <article class="quick-card quick-blue" data-spotlight>
+        <article class="quick-card quick-blue" data-spotlight data-reveal="left">
           <div class="quick-number">01</div><div class="quick-icon">◉</div>
           <p class="quick-label">Цвет — подсказка</p>
           <h3>Белый может стать синим</h3>
-          <p>Безводный сульфат меди при соединении с водой образует синий кристаллогидрат.</p>
+          <p class="quick-card-description">Безводный сульфат меди при соединении с водой образует синий кристаллогидрат. Это превращение можно увидеть прямо в лабораторной модели.</p>
           <span class="quick-arrow">↗</span>
         </article>
-        <article class="quick-card quick-cyan" data-spotlight>
+        <article class="quick-card quick-cyan" data-spotlight data-reveal="up">
           <div class="quick-number">02</div><div class="quick-icon">H₂O</div>
           <p class="quick-label">Вода внутри кристалла</p>
           <h3>Их ровно пять</h3>
-          <p>В формуле CuSO₄·5H₂O зафиксировано пять молекул кристаллизационной воды.</p>
+          <p class="quick-card-description">Пять молекул H₂O встроены прямо в кристаллическую решётку вещества.</p>
           <span class="quick-arrow">↗</span>
         </article>
-        <article class="quick-card quick-copper" data-spotlight>
+        <article class="quick-card quick-copper" data-spotlight data-reveal="right">
           <div class="quick-number">03</div><div class="quick-icon">↗</div>
           <p class="quick-label">Реакция замещения</p>
           <h3>Железо вытесняет медь</h3>
-          <p>Если поместить железо в раствор, на его поверхности может осесть металлическая медь.</p>
+          <p class="quick-card-description">Железо постепенно покрывается красноватой медью, а раствор меняет состав.</p>
           <span class="quick-arrow">↗</span>
         </article>
       </div>
@@ -101,7 +104,7 @@
       <div class="section-heading" data-reveal>
         <div class="section-index">01 <span>ЗНАКОМСТВО</span></div>
         <h2 id="formulaTitle">Разберём<br><span class="title-gradient">синюю формулу</span></h2>
-        <p>Медный купорос — это пентагидрат сульфата меди(II). Его формула подсказывает, что находится внутри кристалла.</p>
+        <p>Перед тобой не просто набор букв и цифр: формула рассказывает, какие частицы собраны в кристалле и почему вода так важна для его цвета.</p>
       </div>
       <div class="formula-explorer" data-reveal>
         <div class="formula-big" aria-label="Формула пентагидрата сульфата меди">
@@ -123,12 +126,27 @@
         </div>
       </div>
       <div class="formula-note" data-reveal><span class="note-spark">✦</span><p><b>Запомни:</b> точка в формуле — не знак умножения. Она показывает, что вода входит в состав кристаллогидрата.</p></div>
+      <div class="hydration-story" data-reveal="right">
+        <div class="hydration-story-copy">
+          <p class="story-kicker">СЕКРЕТ СИНЕГО ЦВЕТА</p>
+          <h3>Вода становится частью кристалла</h3>
+          <p>Это не просто капля на поверхности. Молекулы воды занимают определённые места в кристаллической структуре — и вещество приобретает характерный синий оттенок.</p>
+          <div class="story-tags"><span>CuSO₄</span><b>+</b><span>5H₂O</span><b>→</b><span class="tag-blue">CuSO₄·5H₂O</span></div>
+        </div>
+        <figure class="hydration-film" aria-label="Анимация превращения белого порошка в синие кристаллы">
+          <video data-autoplay autoplay muted loop playsinline preload="metadata" poster="assets/images/hydration-poster.webp">
+            <source src="assets/video/hydration-cycle.mp4" type="video/mp4">
+          </video>
+          <img class="film-crystal-float" src="assets/images/crystals-cutout.webp" alt="" width="280" height="280" loading="lazy" decoding="async">
+          <figcaption><span class="video-live-dot"></span> ОТ БЕЛОГО ПОРОШКА К СИНИМ КРИСТАЛЛАМ</figcaption>
+        </figure>
+      </div>
     </section>
 
     <section class="content-section properties-section section-shell" id="properties" aria-labelledby="propertiesTitle">
       <div class="section-heading section-heading-split" data-reveal>
         <div><div class="section-index">02 <span>ХАРАКТЕРИСТИКИ</span></div><h2 id="propertiesTitle">Узнай вещество<br><span class="title-gradient">по цифрам</span></h2></div>
-        <p>У медного купороса есть признаки, которые можно измерить, а не только увидеть.</p>
+        <p>Цвет, растворимость, плотность и поведение при нагревании помогают узнать вещество даже без подписи на пробирке.</p>
       </div>
       <div class="property-grid" data-stagger>
         <article class="property-card property-feature" data-spotlight data-tilt>
@@ -171,15 +189,15 @@
       </div>
       <div class="uses-grid" data-stagger>
         <article class="use-card" data-spotlight data-tilt>
-          <div class="use-image-wrap"><img src="assets/images/plant.webp" alt="Зелёный лист и синие кристаллы на тёмном фоне" width="621" height="621" loading="lazy" decoding="async"><span class="use-image-tag">01 / АГРО</span></div>
+          <div class="use-image-wrap" data-parallax="0.08"><img src="assets/images/plant.webp" alt="Зелёный лист и синие кристаллы на тёмном фоне" width="621" height="621" loading="lazy" decoding="async"><span class="use-image-tag">01 / АГРО</span></div>
           <div class="use-copy"><p class="use-kicker">ЗАЩИТА РАСТЕНИЙ</p><h3>Фунгицидные составы</h3><p>Соединения меди применяют против ряда грибковых заболеваний растений. Известный пример — бордоская жидкость, которую готовят на основе сульфата меди и извести.</p><a href="#safety" class="text-link">Почему важна дозировка <span>↗</span></a></div>
         </article>
         <article class="use-card" data-spotlight data-tilt>
-          <div class="use-image-wrap"><img src="assets/images/water.webp" alt="Синяя вода с пузырьками и водорослями" width="621" height="621" loading="lazy" decoding="async"><span class="use-image-tag">02 / ВОДА</span></div>
+          <div class="use-image-wrap" data-parallax="0.08"><img src="assets/images/water.webp" alt="Синяя вода с пузырьками и водорослями" width="621" height="621" loading="lazy" decoding="async"><span class="use-image-tag">02 / ВОДА</span></div>
           <div class="use-copy"><p class="use-kicker">КОНТРОЛЬ ВОДОРОСЛЕЙ</p><h3>Водные системы</h3><p>В отдельных искусственных водоёмах сульфат меди используют как альгицид — средство для подавления роста водорослей.</p><a href="#safety" class="text-link">Чем опасен избыток <span>↗</span></a></div>
         </article>
         <article class="use-card" data-spotlight data-tilt>
-          <div class="use-image-wrap"><img src="assets/images/electroplate.webp" alt="Лабораторная ёмкость с раствором и медным покрытием на металлической пластине" width="621" height="621" loading="lazy" decoding="async"><span class="use-image-tag">03 / ТЕХНОЛОГИИ</span></div>
+          <div class="use-image-wrap" data-parallax="0.08"><img src="assets/images/electroplate.webp" alt="Лабораторная ёмкость с раствором и медным покрытием на металлической пластине" width="621" height="621" loading="lazy" decoding="async"><span class="use-image-tag">03 / ТЕХНОЛОГИИ</span></div>
           <div class="use-copy"><p class="use-kicker">ЛАБОРАТОРИЯ И МЕТАЛЛ</p><h3>Медное покрытие</h3><p>Растворы сульфата меди используют в электролитических процессах, в том числе для нанесения медных покрытий на металлические предметы.</p><a href="#reactions" class="text-link">Посмотреть реакцию <span>↗</span></a></div>
         </article>
       </div>
@@ -189,19 +207,26 @@
     <section class="content-section reactions-section section-shell" id="reactions" aria-labelledby="reactionsTitle">
       <div class="section-heading section-heading-split" data-reveal>
         <div><div class="section-index">04 <span>ХИМИЯ В ДЕЙСТВИИ</span></div><h2 id="reactionsTitle">Реакции, которые<br><span class="title-gradient">можно увидеть</span></h2></div>
-        <p>Железо активнее меди: оно вытесняет её из раствора соли. Это реакция замещения.</p>
+        <p>Один гвоздь — и раствор начинает рассказывать историю обмена электронами: железо уступает место меди на поверхности металла.</p>
       </div>
+      <figure class="reaction-film" data-reveal="zoom" aria-label="Короткое видео реакции железа с медным купоросом">
+        <video data-autoplay muted loop playsinline preload="metadata" poster="assets/images/reaction-poster.webp">
+          <source src="assets/video/reaction-cycle.mp4" type="video/mp4">
+        </video>
+        <span class="reaction-film-orbit" aria-hidden="true"></span>
+        <figcaption><span class="video-live-dot"></span><span>КАК РОЖДАЕТСЯ МЕДНОЕ ПОКРЫТИЕ</span><b>Fe + CuSO₄ → FeSO₄ + Cu</b></figcaption>
+      </figure>
       <div class="reaction-steps" id="reactionSteps">
         <article class="reaction-card is-active" data-reaction-card="0" tabindex="0" aria-label="Этап 1: железо в растворе">
-          <div class="reaction-photo"><img src="assets/images/reaction-01.webp" alt="Железный гвоздь погружён в ярко-синий раствор медного купороса" width="645" height="665" loading="lazy" decoding="async"><span class="photo-index">01</span><span class="photo-glow"></span></div>
+          <div class="reaction-photo" data-parallax="0.045"><img src="assets/images/reaction-01.webp" alt="Железный гвоздь погружён в ярко-синий раствор медного купороса" width="645" height="665" loading="lazy" decoding="async"><span class="photo-index">01</span><span class="photo-glow"></span></div>
           <div class="reaction-card-copy"><p class="card-kicker">НАЧАЛО</p><h3>Железо в растворе</h3><p>Гвоздь погружают в голубой раствор CuSO₄. На поверхности металла ещё нет заметного медного слоя.</p></div>
         </article>
         <article class="reaction-card" data-reaction-card="1" tabindex="0" aria-label="Этап 2: медь осаждается на железе">
-          <div class="reaction-photo"><img src="assets/images/reaction-02.webp" alt="На железном гвозде в синем растворе появляется красноватый медный слой" width="375" height="335" loading="lazy" decoding="async"><span class="photo-index">02</span><span class="photo-glow"></span></div>
+          <div class="reaction-photo" data-parallax="0.045"><img src="assets/images/reaction-02.webp" alt="На железном гвозде в синем растворе появляется красноватый медный слой" width="375" height="335" loading="lazy" decoding="async"><span class="photo-index">02</span><span class="photo-glow"></span></div>
           <div class="reaction-card-copy"><p class="card-kicker">ПЕРЕНОС ЭЛЕКТРОНОВ</p><h3>Появляется медь</h3><p>Железо отдаёт электроны, а ионы меди Cu²⁺ принимают их и превращаются в металлическую медь.</p></div>
         </article>
         <article class="reaction-card" data-reaction-card="2" tabindex="0" aria-label="Этап 3: результат реакции">
-          <div class="reaction-photo"><img src="assets/images/reaction-03.webp" alt="Итог реакции: гвоздь покрыт медью, раствор стал значительно светлее" width="375" height="335" loading="lazy" decoding="async"><span class="photo-index">03</span><span class="photo-glow"></span></div>
+          <div class="reaction-photo" data-parallax="0.045"><img src="assets/images/reaction-03.webp" alt="Итог реакции: гвоздь покрыт медью, раствор стал значительно светлее" width="375" height="335" loading="lazy" decoding="async"><span class="photo-index">03</span><span class="photo-glow"></span></div>
           <div class="reaction-card-copy"><p class="card-kicker">РЕЗУЛЬТАТ</p><h3>Раствор светлеет</h3><p>На железе оседает медь, а в растворе образуется сульфат железа(II).</p></div>
         </article>
       </div>
@@ -222,54 +247,33 @@
 
     <section class="content-section lab-section section-shell" id="lab" aria-labelledby="labTitle">
       <div class="lab-heading" data-reveal>
-        <div class="section-index">05 <span>МИНИ-ЛАБОРАТОРИЯ</span></div>
+        <div class="section-index">05 <span>ЦВЕТ И КРИСТАЛЛЫ</span></div>
         <h2 id="labTitle">Синий ↔ белый</h2>
         <p>Убери воду из кристаллогидрата — и синий цвет исчезнет. Верни воду — синий цвет появится снова.</p>
       </div>
       <div class="lab-card" data-reveal>
         <div class="lab-visual" id="hydrationVisual" data-state="hydrated">
           <div class="lab-visual-glow"></div>
-          <img class="sample-image sample-blue" src="assets/images/crystals.webp" alt="Синие кристаллы пентагидрата сульфата меди" width="621" height="621" loading="lazy" decoding="async">
-          <img class="sample-image sample-white" src="assets/images/anhydrous-white.webp" alt="Белый порошок безводного сульфата меди в стеклянной чашке" width="760" height="760" loading="lazy" decoding="async">
+          <img class="sample-image sample-blue" src="assets/images/hydration-blue.webp" alt="Синие кристаллы пентагидрата сульфата меди" width="720" height="720" loading="lazy" decoding="async">
+          <img class="sample-image sample-white" src="assets/images/hydration-white.webp" alt="Белый порошок безводного сульфата меди в стеклянной чашке" width="720" height="720" loading="lazy" decoding="async">
+          <img class="sample-image sample-drop" src="assets/images/hydration-drop.webp" alt="Порошок с каплей воды на стадии гидратации" width="720" height="720" loading="lazy" decoding="async">
           <div class="sample-label" id="sampleLabel">CuSO₄·5H₂O <span>ПЕНТАГИДРАТ</span></div>
           <span class="lab-particle particle-a"></span><span class="lab-particle particle-b"></span><span class="lab-particle particle-c"></span>
         </div>
         <div class="lab-controls">
           <p class="lab-overline">ИЗМЕНИ СОСТОЯНИЕ ОБРАЗЦА</p>
           <div class="lab-status"><span class="status-light"></span><b id="hydrationStatus">Синий кристаллогидрат</b></div>
-          <p id="hydrationDescription">В кристалле присутствует кристаллизационная вода — поэтому пентагидрат имеет характерный синий цвет.</p>
+          <p id="hydrationDescription">Пять молекул кристаллизационной воды входят в структуру — поэтому пентагидрат имеет характерный ярко-синий цвет.</p>
           <div class="lab-buttons">
             <button class="button button-secondary" id="dehydrateBtn" type="button" aria-pressed="false"><span>♨</span> Удалить воду</button>
-            <button class="button button-primary" id="rehydrateBtn" type="button" aria-pressed="true"><span>滴</span> Добавить воду</button>
+            <button class="button button-primary" id="rehydrateBtn" type="button" aria-pressed="true"><span>💧</span> Добавить воду</button>
           </div>
           <div class="hydration-formula"><span id="hydrationEquation">CuSO₄·5H₂O</span><span class="equation-arrow">⇄</span><span>CuSO₄ + 5H₂O</span></div>
           <p class="lab-footnote">Это цифровая модель. Реальные опыты с нагреванием проводят только в оборудованной лаборатории под руководством учителя.</p>
         </div>
       </div>
     </section>
-
-    <section class="quiz-section section-shell" id="quiz" aria-labelledby="quizTitle">
-      <div class="quiz-intro" data-reveal>
-        <div class="section-index">06 <span>ПРОВЕРЬ СЕБЯ</span></div>
-        <h2 id="quizTitle">Уже стал<br><span class="title-gradient">химиком?</span></h2>
-        <p>Три коротких вопроса — и ты точно запомнишь главное.</p>
-        <div class="quiz-decoration"><span>Cu</span><i>✦</i><span>SO₄</span></div>
-      </div>
-      <div class="quiz-card" id="quizCard" data-reveal>
-        <div class="quiz-topline"><span id="quizCounter">ВОПРОС 01 / 03</span><span class="quiz-score">СЧЁТ <b id="quizScore">0</b></span></div>
-        <div class="quiz-progress"><span id="quizProgress"></span></div>
-        <h3 id="quizQuestion">Почему кристаллы медного купороса синие?</h3>
-        <div class="quiz-options" id="quizOptions">
-          <button type="button" class="quiz-option" data-answer="0"><span>A</span> Из-за красителя</button>
-          <button type="button" class="quiz-option" data-answer="1"><span>B</span> Из-за состава и строения кристалла</button>
-          <button type="button" class="quiz-option" data-answer="2"><span>C</span> Из-за пыли на поверхности</button>
-        </div>
-        <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
-        <button type="button" class="button button-primary quiz-next" id="quizNext" disabled>Следующий вопрос <span>→</span></button>
-      </div>
-    </section>
-
-    <section class="safety-section section-shell" id="safety" aria-labelledby="safetyTitle">
+<section class="safety-section section-shell" id="safety" aria-labelledby="safetyTitle">
       <div class="safety-icon" aria-hidden="true">!</div>
       <div class="safety-copy">
         <p class="safety-kicker">ВАЖНО ЗНАТЬ</p>
@@ -282,8 +286,8 @@
 
     <section class="final-section section-shell" aria-labelledby="finalTitle">
       <div class="final-card" data-reveal>
-        <div class="final-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> Главное за минуту</div><h2 id="finalTitle">Теперь ты знаешь,<br><span class="title-gradient">что скрывает синий цвет</span></h2><p>Медный купорос — не просто яркий кристалл. Его формула хранит воду, нагрев меняет его состояние, а раствор показывает химическую активность металлов.</p><a class="button button-primary" href="#top">Вернуться в начало <span>↑</span></a></div>
-        <div class="final-crystal"><img src="assets/images/crystals-cutout.webp" alt="Блестящие синие кристаллы медного купороса" width="621" height="621" loading="lazy" decoding="async"></div>
+        <div class="final-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> ФИНАЛЬНЫЙ ШТРИХ</div><h2 id="finalTitle">Теперь ты знаешь,<br><span class="title-gradient">что скрывает синий цвет</span></h2><p>Медный купорос — не просто яркий кристалл. Его формула хранит воду, нагрев меняет его состояние, а раствор показывает химическую активность металлов.</p><a class="button button-primary" href="#top">Вернуться в начало <span>↑</span></a></div>
+        <div class="final-crystal" data-parallax="0.035"><img src="assets/images/crystals-cutout.webp" alt="Блестящие синие кристаллы медного купороса" width="621" height="621" loading="lazy" decoding="async"></div>
       </div>
     </section>
   </main>
