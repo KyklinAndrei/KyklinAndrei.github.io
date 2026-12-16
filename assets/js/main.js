@@ -8,9 +8,6 @@
   const prefersReducedMotion = () => reduceMotionQuery.matches;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-  // Content is progressively enhanced only after this script has started.
-  document.documentElement.classList.add('js-ready');
-
   // Mobile navigation: close on selection, outside tap, Escape, or scrolling.
   const header = $('.site-header');
   const menuToggle = $('#menuToggle');
@@ -32,7 +29,10 @@
     if (siteNav?.classList.contains('is-open') && header && !header.contains(event.target)) closeMenu();
   });
   document.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeMenu();
+    if (event.key === 'Escape' && siteNav?.classList.contains('is-open')) {
+      closeMenu();
+      menuToggle?.focus();
+    }
   });
 
   // Reading progress uses transform (compositor-friendly), never width/layout.
@@ -41,6 +41,17 @@
   const footer = $('.site-footer');
   let scrollPending = false;
   let footerVisible = false;
+  const activeControlGroups = new Set();
+  if ('IntersectionObserver' in window) {
+    const controlsObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) activeControlGroups.add(entry.target);
+        else activeControlGroups.delete(entry.target);
+      });
+      backToTop?.classList.toggle('is-controls-visible', activeControlGroups.size > 0);
+    }, { threshold: 0.05, rootMargin: '0px 0px -8% 0px' });
+    $$('.reactions-section,.lab-section,.final-section,.lab-buttons,.final-actions').forEach(group => controlsObserver.observe(group));
+  }
   const updateScrollUI = () => {
     const doc = document.documentElement;
     const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
@@ -80,13 +91,13 @@
   const updateVideoButton = video => {
     const button = video.closest('figure')?.querySelector('[data-video-toggle]');
     if (!button) return;
-    const isPaused = video.paused;
-    button.setAttribute('aria-pressed', String(isPaused));
-    button.setAttribute('aria-label', isPaused ? 'Продолжить видео' : 'Приостановить видео');
-    button.textContent = isPaused ? '▶' : 'Ⅱ';
+    const isPlaying = !video.paused && !video.ended;
+    button.setAttribute('aria-pressed', String(isPlaying));
+    button.setAttribute('aria-label', isPlaying ? 'Приостановить видео' : 'Воспроизвести видео');
+    button.textContent = isPlaying ? 'Ⅱ' : '▶';
   };
-  const playVisibleClip = video => {
-    if (!video || prefersReducedMotion() || motionPaused() || document.visibilityState !== 'visible') return;
+  const playVisibleClip = (video, userInitiated = false) => {
+    if (!video || (prefersReducedMotion() && !userInitiated) || motionPaused() || document.visibilityState !== 'visible') return;
     if (!visibleClips.has(video) || userPausedClips.has(video)) return;
     const result = video.play();
     if (result && typeof result.catch === 'function') result.catch(() => {});
@@ -105,7 +116,7 @@
       if (video.paused) {
         userPausedClips.delete(video);
         if (!visibleClips.has(video)) visibleClips.add(video);
-        playVisibleClip(video);
+        playVisibleClip(video, true);
       } else {
         userPausedClips.add(video);
         pauseClip(video);
@@ -162,31 +173,40 @@
     visibleClips.forEach(playVisibleClip);
   });
 
-  // Only animate decorative elements while they are in/near the viewport.
-  const animatedElements = $$('body *').filter(element => {
-    if (element.tagName === 'VIDEO') return false;
-    const animationName = getComputedStyle(element).animationName;
-    return animationName && animationName !== 'none';
-  });
+  // Observe only a small, explicit set of decorative motion primitives.
+  const animatedElements = $$('.hero-glow,.hero-crystal,.hero-orbit,.title-gradient,.footnote-pulse,.water-molecules span,.property-heat,.safety-ring,.lab-particle');
   if (!prefersReducedMotion() && 'IntersectionObserver' in window) {
     const motionObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => entry.target.classList.toggle('is-inview', entry.isIntersecting));
-    }, { threshold: 0.01, rootMargin: '100px 0px' });
+    }, { threshold: 0.01, rootMargin: '80px 0px' });
     animatedElements.forEach(element => {
       element.classList.add('motion-target');
       motionObserver.observe(element);
     });
   }
 
-  // Reveal elements only as they approach the viewport. Without JS they stay visible.
+  // Content is never hidden. Small, one-shot reveal motions are an enhancement only.
   const revealItems = $$('[data-reveal]');
   const staggerGroups = $$('[data-stagger]');
-  staggerGroups.forEach(group => [...group.children].forEach((child, index) => {
-    child.style.setProperty('--stagger-index', String(Math.min(index, 6)));
-  }));
-  const showInitiallyVisible = element => {
-    const rect = element.getBoundingClientRect();
-    return rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
+  const revealOnce = element => {
+    element.classList.add('is-visible');
+    if (prefersReducedMotion() || motionPaused() || typeof element.animate !== 'function') return;
+    element.classList.remove('reveal-play');
+    void element.offsetWidth;
+    element.classList.add('reveal-play');
+    element.addEventListener('animationend', () => element.classList.remove('reveal-play'), { once: true });
+  };
+  const revealGroup = group => {
+    group.classList.add('is-staggered');
+    [...group.children].forEach((child, index) => {
+      if (prefersReducedMotion() || motionPaused()) return;
+      child.style.animationDelay = `${Math.min(index, 5) * 65}ms`;
+      child.classList.add('reveal-play');
+      child.addEventListener('animationend', () => {
+        child.classList.remove('reveal-play');
+        child.style.removeProperty('animation-delay');
+      }, { once: true });
+    });
   };
   if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
     revealItems.forEach(item => item.classList.add('is-visible'));
@@ -195,24 +215,25 @@
     const revealObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
+        revealOnce(entry.target);
         revealObserver.unobserve(entry.target);
       });
-    }, { threshold: 0.04, rootMargin: '0px 0px -24px 0px' });
+    }, { threshold: 0.03, rootMargin: '0px 0px -20px 0px' });
     revealItems.forEach(item => {
-      if (showInitiallyVisible(item)) item.classList.add('is-visible');
+      const rect = item.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) item.classList.add('is-visible');
       else revealObserver.observe(item);
     });
-
     const staggerObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-staggered');
+        revealGroup(entry.target);
         staggerObserver.unobserve(entry.target);
       });
-    }, { threshold: 0.03, rootMargin: '0px 0px -18px 0px' });
+    }, { threshold: 0.03, rootMargin: '0px 0px -16px 0px' });
     staggerGroups.forEach(group => {
-      if (showInitiallyVisible(group)) group.classList.add('is-staggered');
+      const rect = group.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95 && rect.bottom > 0) group.classList.add('is-staggered');
       else staggerObserver.observe(group);
     });
   }

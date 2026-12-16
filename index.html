@@ -1,20 +1,19 @@
 <!doctype html>
 <html lang="ru">
 <head>
+  <!-- TODO перед публикацией: добавить canonical, og:url, og:image, twitter:image с реальным URL GitHub Pages. См. README.md → Publication checklist. -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#07172f">
   <meta name="description" content="Почему медный купорос синий? Разберитесь в формуле CuSO₄·5H₂O, свойствах, применении и реакции с железом в наглядной научной истории.">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CHEM/LAB">
+  <meta property="og:locale" content="ru_RU">
   <meta property="og:title" content="Медный купорос — химия в цвете">
   <meta property="og:description" content="Почему медный купорос синий? Формула, свойства, применение, реакция с железом и наглядное превращение белого порошка в синие кристаллы.">
-  <meta property="og:image" content="https://YOUR-GITHUB-USERNAME.github.io/YOUR-REPOSITORY/assets/images/social-card.webp">
-  <meta property="og:url" content="https://YOUR-GITHUB-USERNAME.github.io/YOUR-REPOSITORY/">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Медный купорос — почему он синий?">
   <meta name="twitter:description" content="Формула, кристаллы, реакции и интерактивная модель превращения CuSO₄·5H₂O.">
-  <meta name="twitter:image" content="https://YOUR-GITHUB-USERNAME.github.io/YOUR-REPOSITORY/assets/images/social-card.webp">
-  <link rel="canonical" href="https://YOUR-GITHUB-USERNAME.github.io/YOUR-REPOSITORY/">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <title>Медный купорос — химия в цвете</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -24,6 +23,7 @@
   <noscript><style>@media(max-width:760px){.site-header{height:auto;min-height:66px;flex-wrap:wrap;padding-block:10px}.menu-toggle,.motion-toggle{display:none}.site-nav{position:static;display:flex;flex-wrap:wrap;gap:8px;opacity:1;visibility:visible;transform:none;padding:0;background:none;border:0;box-shadow:none}.site-nav a{min-height:44px;padding:8px 4px}}</style></noscript>
 </head>
 <body>
+  <a class="skip-link" href="#top">Перейти к содержимому</a>
   <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
   <div class="ambient ambient-one" aria-hidden="true"></div>
   <div class="ambient ambient-two" aria-hidden="true"></div>
@@ -47,7 +47,7 @@
     <a class="header-cta" href="#quickFacts">С чего начать? <span aria-hidden="true">↓</span></a>
   </header>
 
-  <main id="top">
+  <main id="top" tabindex="-1">
     <section class="hero section-shell" aria-labelledby="heroTitle">
       <div class="hero-copy">
         <div class="eyebrow"><span class="eyebrow-dot"></span> Химия вокруг нас <span class="eyebrow-line"></span> CuSO₄·5H₂O</div>
@@ -68,7 +68,7 @@
         <div class="hero-orbit orbit-a"></div>
         <div class="hero-orbit orbit-b"></div>
         <div class="hero-glow"></div>
-        <img class="hero-crystal" src="assets/images/crystals-isolated-900.webp" srcset="assets/images/crystals-isolated-900.webp 900w, assets/images/crystals-isolated-1200.webp 1200w" sizes="(max-width: 760px) 72vw, 46vw" alt="Отдельно показанная группа ярко-синих кристаллов медного купороса" width="1200" height="1233" fetchpriority="high" decoding="async">
+        <img class="hero-crystal" src="assets/images/crystals-isolated-900.webp" srcset="assets/images/crystals-isolated-900.webp 900w, assets/images/crystals-isolated-1200.webp 1200w" sizes="(max-width: 760px) 72vw, 46vw" alt="Отдельно показанная группа ярко-синих кристаллов медного купороса" width="900" height="925" fetchpriority="high" decoding="async">
         <div class="hero-float hero-float-top"><span class="float-icon">✦</span><span><b>Cu²⁺</b><small>ионы меди</small></span></div>
         <div class="hero-float hero-float-bottom"><span class="float-water">H₂O</span><span><b>Пять молекул</b><small>кристаллизационной воды</small></span></div>
         <div class="hero-image-caption">КРИСТАЛЛЫ · CuSO₄·5H₂O</div>
@@ -111,11 +111,11 @@
       </div>
       <div class="formula-explorer" data-reveal>
         <div class="formula-big" aria-label="Формула пентагидрата сульфата меди">
-          <button class="formula-part part-salt" type="button" data-formula-part="salt" aria-pressed="true">
+          <button class="formula-part part-salt" type="button" data-formula-part="salt" aria-pressed="true" aria-label="Показать объяснение: CuSO₄, сульфат меди(II)">
             <strong>CuSO<sub>4</sub></strong><span>Сульфат меди(II)</span>
           </button>
           <span class="formula-separator">·</span>
-          <button class="formula-part part-water" type="button" data-formula-part="water" aria-pressed="false">
+          <button class="formula-part part-water" type="button" data-formula-part="water" aria-pressed="false" aria-label="Показать объяснение: пять молекул кристаллизационной воды">
             <strong>5H<sub>2</sub>O</strong><span>Пять молекул воды</span>
           </button>
         </div>
@@ -137,10 +137,10 @@
           <div class="story-tags"><span>CuSO₄</span><b>+</b><span>5H₂O</span><b>→</b><span class="tag-blue">CuSO₄·5H₂O</span></div>
         </div>
         <figure class="hydration-film" aria-label="Видео: безводный сульфат меди соединяется с водой и образует синий кристаллогидрат">
-          <video data-autoplay muted loop playsinline preload="none" poster="assets/images/hydration-poster.webp">
+          <video data-autoplay muted loop playsinline preload="none" poster="assets/images/hydration-poster.webp" aria-label="Безводный сульфат меди соединяется с водой и образует синий кристаллогидрат">
             <source src="assets/video/hydration-cycle.mp4" type="video/mp4">
           </video>
-          <figcaption><span class="video-live-dot" aria-hidden="true"></span><span>БЕЛЫЙ ПОРОШОК → СИНИЕ КРИСТАЛЛЫ</span><button class="video-toggle" type="button" data-video-toggle aria-pressed="true" aria-label="Продолжить видео">▶</button></figcaption>
+          <figcaption><span class="video-live-dot" aria-hidden="true"></span><span>БЕЛЫЙ ПОРОШОК → СИНИЕ КРИСТАЛЛЫ</span><button class="video-toggle" type="button" data-video-toggle aria-pressed="false" aria-label="Воспроизвести видео">▶</button></figcaption>
         </figure>
       </div>
     </section>
@@ -197,15 +197,15 @@
       </div>
       <div class="uses-grid" data-stagger>
         <article class="use-card" data-spotlight data-tilt>
-          <div class="use-image-wrap" ><img src="assets/images/plant.webp" alt="Зелёный лист и синие кристаллы на тёмном фоне" width="621" height="621" loading="lazy" decoding="async"><span class="use-image-tag">01 / АГРО</span></div>
+          <div class="use-image-wrap" ><img src="assets/images/plant.webp" alt="Зелёный лист и синие кристаллы на тёмном фоне" width="720" height="720" loading="lazy" decoding="async"><span class="use-image-tag">01 / АГРО</span></div>
           <div class="use-copy"><p class="use-kicker">ЗАЩИТА РАСТЕНИЙ</p><h3>Фунгицидные составы</h3><p>Соединения меди применяют против ряда грибковых заболеваний растений. Известный пример — бордоская жидкость, которую готовят на основе сульфата меди и извести.</p><p class="use-note">Важны регламент, дозировка и защита окружающей среды.</p></div>
         </article>
         <article class="use-card" data-spotlight data-tilt>
-          <div class="use-image-wrap" ><img src="assets/images/water.webp" alt="Синяя вода с пузырьками и водорослями" width="621" height="621" loading="lazy" decoding="async"><span class="use-image-tag">02 / ВОДА</span></div>
+          <div class="use-image-wrap" ><img src="assets/images/water.webp" alt="Синяя вода с пузырьками и водорослями" width="720" height="720" loading="lazy" decoding="async"><span class="use-image-tag">02 / ВОДА</span></div>
           <div class="use-copy"><p class="use-kicker">КОНТРОЛЬ ВОДОРОСЛЕЙ</p><h3>Водные системы</h3><p>В отдельных искусственных водоёмах сульфат меди используют как альгицид — средство для подавления роста водорослей.</p><p class="use-note">Избыток соединений меди опасен для водных организмов.</p></div>
         </article>
         <article class="use-card" data-spotlight data-tilt>
-          <div class="use-image-wrap" ><img src="assets/images/electroplate.webp" alt="Лабораторная ёмкость с раствором и медным покрытием на металлической пластине" width="621" height="621" loading="lazy" decoding="async"><span class="use-image-tag">03 / МЕТАЛЛЫ</span></div>
+          <div class="use-image-wrap" ><img src="assets/images/electroplate.webp" alt="Лабораторная ёмкость с раствором и медным покрытием на металлической пластине" width="720" height="720" loading="lazy" decoding="async"><span class="use-image-tag">03 / МЕТАЛЛЫ</span></div>
           <div class="use-copy"><p class="use-kicker">ЛАБОРАТОРИЯ И МЕТАЛЛ</p><h3>Медное покрытие</h3><p>Растворы сульфата меди используют в электролитических процессах, в том числе для нанесения медных покрытий на металлические предметы.</p><a href="#reactions" class="text-link">Увидеть реакцию <span aria-hidden="true">→</span></a></div>
         </article>
       </div>
@@ -227,7 +227,7 @@
         <div class="reaction-step-meter"><span id="reactionMeter"></span></div>
       </div>
       <div class="reaction-steps" id="reactionSteps">
-        <article class="reaction-card is-active" data-reaction-card="0" role="button" tabindex="0" aria-pressed="true" aria-label="Этап 1: железо в растворе">
+        <article class="reaction-card is-active" data-reaction-card="0" role="button" tabindex="0" aria-pressed="true" aria-current="step" aria-label="Этап 1: железо в растворе">
           <div class="reaction-photo"><img src="assets/images/reaction-01.webp" alt="Железный гвоздь погружён в ярко-синий раствор медного купороса" width="645" height="665" loading="lazy" decoding="async"><span class="photo-index">01</span><span class="photo-glow"></span></div>
           <div class="reaction-card-copy"><p class="card-kicker">НАЧАЛО</p><h3>Железо в растворе</h3><p>Гвоздь погружают в голубой раствор CuSO₄. На поверхности металла ещё нет заметного медного слоя.</p></div>
         </article>
@@ -264,8 +264,8 @@
         </div>
         <div class="lab-controls">
           <p class="lab-overline">ИЗМЕНИ СОСТОЯНИЕ ОБРАЗЦА</p>
-          <div class="lab-status"><span class="status-light"></span><b id="hydrationStatus">Белый безводный сульфат меди</b></div>
-          <p id="hydrationDescription">Это белый безводный сульфат меди. Добавь воду — и образуется синий кристаллогидрат CuSO₄·5H₂O.</p>
+          <div class="lab-status"><span class="status-light"></span><b id="hydrationStatus" aria-live="polite" aria-atomic="true">Белый безводный сульфат меди</b></div>
+          <p id="hydrationDescription" aria-live="polite" aria-atomic="true">Это белый безводный сульфат меди. Добавь воду — и образуется синий кристаллогидрат CuSO₄·5H₂O.</p>
           <div class="lab-buttons">
             <button class="button button-secondary" id="dehydrateBtn" type="button" aria-pressed="true"><span aria-hidden="true">−H₂O</span> Нагреть</button>
             <button class="button button-primary" id="rehydrateBtn" type="button" aria-pressed="false"><span aria-hidden="true">+H₂O</span> Добавить воду</button>
@@ -281,7 +281,12 @@
         <p class="safety-kicker">ВАЖНО ЗНАТЬ</p>
         <h2 id="safetyTitle">Красивый цвет<br>не означает безопасность</h2>
         <p>Сульфат меди опасен при проглатывании, может серьёзно повредить глаза и очень токсичен для водных организмов.</p>
-        <div class="safety-rules"><span>Не пробовать на вкус</span><span>Избегать попадания в глаза и на кожу</span><span>Не сливать в водоёмы и канализацию</span><span>Работать только по инструкции и с защитой</span></div>
+        <ul class="safety-rules">
+          <li>Не пробовать на вкус</li>
+          <li>Избегать попадания в глаза и на кожу</li>
+          <li>Не сливать в водоёмы и канализацию</li>
+          <li>Работать только по инструкции и с защитой</li>
+        </ul>
       </div>
       <div class="safety-visual" aria-hidden="true"><span class="safety-ring"></span><span class="safety-symbol">!</span><span class="safety-caption">SAFETY FIRST</span></div>
     </section>
@@ -289,7 +294,7 @@
     <section class="final-section section-shell" aria-labelledby="finalTitle">
       <div class="final-card" data-reveal>
         <div class="final-copy"><div class="eyebrow"><span class="eyebrow-dot"></span> ФИНАЛЬНЫЙ ШТРИХ</div><h2 id="finalTitle">Теперь ты знаешь,<br><span class="title-gradient">что скрывает синий цвет</span></h2><p>Медный купорос — не просто яркий кристалл. Его формула хранит воду, нагрев меняет его состояние, а раствор показывает химическую активность металлов.</p><div class="final-actions"><a class="button button-primary" href="#formula">Повторить главное <span aria-hidden="true">↑</span></a><button class="button button-ghost" id="shareButton" type="button">Поделиться открытием <span aria-hidden="true">↗</span></button></div></div>
-        <div class="final-crystal"><img src="assets/images/crystals-isolated-900.webp" srcset="assets/images/crystals-isolated-900.webp 900w, assets/images/crystals-isolated-1200.webp 1200w" sizes="(max-width: 760px) 70vw, 30vw" alt="Блестящие синие кристаллы медного купороса" width="1200" height="1233" loading="lazy" decoding="async"></div>
+        <div class="final-crystal"><img src="assets/images/crystals-isolated-900.webp" srcset="assets/images/crystals-isolated-900.webp 900w, assets/images/crystals-isolated-1200.webp 1200w" sizes="(max-width: 760px) 70vw, 30vw" alt="Блестящие синие кристаллы медного купороса" width="900" height="925" loading="lazy" decoding="async"></div>
       </div>
     </section>
   </main>
