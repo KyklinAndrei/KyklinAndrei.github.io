@@ -3,108 +3,206 @@
 
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const finePointer = window.matchMedia('(pointer: fine)').matches;
+  const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const prefersReducedMotion = () => reduceMotionQuery.matches;
   const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-  // Mobile menu
+  // Content is progressively enhanced only after this script has started.
+  document.documentElement.classList.add('js-ready');
+
+  // Mobile navigation: close on selection, outside tap, Escape, or scrolling.
+  const header = $('.site-header');
   const menuToggle = $('#menuToggle');
   const siteNav = $('#siteNav');
+  const closeMenu = () => {
+    if (!menuToggle || !siteNav) return;
+    menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Открыть меню');
+    siteNav.classList.remove('is-open');
+  };
   menuToggle?.addEventListener('click', () => {
-    const isOpen = menuToggle.getAttribute('aria-expanded') !== 'true';
-    menuToggle.setAttribute('aria-expanded', String(isOpen));
-    siteNav?.classList.toggle('is-open', isOpen);
-    menuToggle.setAttribute('aria-label', isOpen ? 'Закрыть меню' : 'Открыть меню');
+    const open = menuToggle.getAttribute('aria-expanded') !== 'true';
+    menuToggle.setAttribute('aria-expanded', String(open));
+    menuToggle.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+    siteNav?.classList.toggle('is-open', open);
   });
-  $$('#siteNav a').forEach(link => link.addEventListener('click', () => {
-    siteNav?.classList.remove('is-open');
-    menuToggle?.setAttribute('aria-expanded', 'false');
-    menuToggle?.setAttribute('aria-label', 'Открыть меню');
-  }));
+  $$('#siteNav a').forEach(link => link.addEventListener('click', closeMenu));
+  document.addEventListener('pointerdown', event => {
+    if (siteNav?.classList.contains('is-open') && header && !header.contains(event.target)) closeMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeMenu();
+  });
 
-  // Scroll progress + back-to-top button
+  // Reading progress uses transform (compositor-friendly), never width/layout.
   const readingProgress = $('#readingProgress');
   const backToTop = $('#backToTop');
+  const footer = $('.site-footer');
   let scrollPending = false;
+  let footerVisible = false;
   const updateScrollUI = () => {
-    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    const progress = maxScroll > 0 ? (window.scrollY / maxScroll) * 100 : 0;
-    if (readingProgress) readingProgress.style.width = `${progress}%`;
-    backToTop?.classList.toggle('is-visible', window.scrollY > 650);
+    const doc = document.documentElement;
+    const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+    const progress = clamp(window.scrollY / maxScroll, 0, 1);
+    if (readingProgress) readingProgress.style.transform = `scaleX(${progress.toFixed(4)})`;
+    const visible = window.scrollY > 650 && !footerVisible;
+    backToTop?.classList.toggle('is-visible', visible);
+    backToTop?.classList.toggle('is-footer-visible', footerVisible);
+    if (window.scrollY > 24) closeMenu();
     scrollPending = false;
   };
   window.addEventListener('scroll', () => {
-    if (!scrollPending) {
-      window.requestAnimationFrame(updateScrollUI);
-      scrollPending = true;
-    }
+    if (scrollPending) return;
+    scrollPending = true;
+    window.requestAnimationFrame(updateScrollUI);
   }, { passive: true });
+  window.addEventListener('resize', updateScrollUI, { passive: true });
   updateScrollUI();
-  backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' }));
+  backToTop?.addEventListener('click', () => window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' }));
 
-  // Play short, silent science clips only while they are visible.
-  const autoplayClips = $$('video[data-autoplay]');
-  if (!reduceMotion && autoplayClips.length) {
-    autoplayClips.forEach(clip => {
-      const tryPlayClip = () => {
-        if (document.visibilityState !== 'visible') return;
-        const playResult = clip.play();
-        if (playResult && typeof playResult.catch === 'function') playResult.catch(() => {});
-      };
-      if ('IntersectionObserver' in window) {
-        const clipObserver = new IntersectionObserver(entries => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) tryPlayClip();
-            else clip.pause();
-          });
-        }, { threshold: 0.18 });
-        clipObserver.observe(clip);
+  if (footer && 'IntersectionObserver' in window) {
+    const footerObserver = new IntersectionObserver(entries => {
+      footerVisible = entries.some(entry => entry.isIntersecting);
+      updateScrollUI();
+    }, { threshold: 0.05 });
+    footerObserver.observe(footer);
+  }
+
+  // Pause/resume every visible animation and movie with one accessible control.
+  const motionToggle = $('#motionToggle');
+  const motionPaused = () => document.documentElement.classList.contains('motion-paused');
+  const clips = $$('video[data-autoplay]');
+  const visibleClips = new Set();
+  const userPausedClips = new WeakSet();
+  const videoButtons = $$('[data-video-toggle]');
+
+  const updateVideoButton = video => {
+    const button = video.closest('figure')?.querySelector('[data-video-toggle]');
+    if (!button) return;
+    const isPaused = video.paused;
+    button.setAttribute('aria-pressed', String(isPaused));
+    button.setAttribute('aria-label', isPaused ? 'Продолжить видео' : 'Приостановить видео');
+    button.textContent = isPaused ? '▶' : 'Ⅱ';
+  };
+  const playVisibleClip = video => {
+    if (!video || prefersReducedMotion() || motionPaused() || document.visibilityState !== 'visible') return;
+    if (!visibleClips.has(video) || userPausedClips.has(video)) return;
+    const result = video.play();
+    if (result && typeof result.catch === 'function') result.catch(() => {});
+    updateVideoButton(video);
+  };
+  const pauseClip = video => {
+    if (!video) return;
+    video.pause();
+    updateVideoButton(video);
+  };
+
+  videoButtons.forEach(button => {
+    const video = button.closest('figure')?.querySelector('video');
+    if (!video) return;
+    button.addEventListener('click', () => {
+      if (video.paused) {
+        userPausedClips.delete(video);
+        if (!visibleClips.has(video)) visibleClips.add(video);
+        playVisibleClip(video);
       } else {
-        tryPlayClip();
+        userPausedClips.add(video);
+        pauseClip(video);
       }
-      document.addEventListener('visibilitychange', tryPlayClip);
+    });
+    video.addEventListener('play', () => updateVideoButton(video));
+    video.addEventListener('pause', () => updateVideoButton(video));
+    updateVideoButton(video);
+  });
+
+  if ('IntersectionObserver' in window) {
+    const clipObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        const video = entry.target;
+        if (entry.isIntersecting) {
+          visibleClips.add(video);
+          playVisibleClip(video);
+        } else {
+          visibleClips.delete(video);
+          pauseClip(video);
+        }
+      });
+    }, { threshold: 0.25, rootMargin: '60px 0px' });
+    clips.forEach(video => clipObserver.observe(video));
+  } else {
+    clips.forEach(video => {
+      const rect = video.getBoundingClientRect();
+      if (rect.bottom > 0 && rect.top < window.innerHeight) visibleClips.add(video);
     });
   }
 
-    // Lightweight image parallax: only update visible photos, and only once per animation frame.
-  const parallaxItems = $$('[data-parallax]');
-  let parallaxPending = false;
-  const updateParallax = () => {
-    if (reduceMotion) return;
-    const viewportCenter = window.innerHeight * 0.5;
-    parallaxItems.forEach(item => {
-      const rect = item.getBoundingClientRect();
-      if (rect.bottom < -80 || rect.top > window.innerHeight + 80) return;
-      const speed = Number(item.dataset.parallax) || 0.05;
-      const offset = clamp((viewportCenter - (rect.top + rect.height * 0.5)) * speed, -24, 24);
-      item.style.setProperty('--scroll-offset', `${offset.toFixed(1)}px`);
-    });
-    parallaxPending = false;
+  const refreshMotionButton = () => {
+    const paused = motionPaused();
+    if (!motionToggle) return;
+    motionToggle.setAttribute('aria-pressed', String(paused));
+    motionToggle.setAttribute('aria-label', paused ? 'Возобновить анимацию' : 'Остановить анимацию');
+    motionToggle.title = paused ? 'Возобновить анимацию' : 'Остановить анимацию';
+    motionToggle.querySelector('span').textContent = paused ? '▶' : 'Ⅱ';
   };
-  const requestParallax = () => {
-    if (parallaxPending || reduceMotion) return;
-    parallaxPending = true;
-    window.requestAnimationFrame(updateParallax);
-  };
-  window.addEventListener('scroll', requestParallax, { passive: true });
-  window.addEventListener('resize', requestParallax, { passive: true });
-  requestParallax();
+  motionToggle?.addEventListener('click', () => {
+    document.documentElement.classList.toggle('motion-paused');
+    if (motionPaused()) clips.forEach(pauseClip);
+    else visibleClips.forEach(playVisibleClip);
+    refreshMotionButton();
+  });
+  refreshMotionButton();
 
-  // Reveal blocks when they enter the viewport.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') {
+      clips.forEach(pauseClip);
+      return;
+    }
+    // Resume only clips that are actually in the viewport, never every movie on the page.
+    visibleClips.forEach(playVisibleClip);
+  });
+
+  // Only animate decorative elements while they are in/near the viewport.
+  const animatedElements = $$('body *').filter(element => {
+    if (element.tagName === 'VIDEO') return false;
+    const animationName = getComputedStyle(element).animationName;
+    return animationName && animationName !== 'none';
+  });
+  if (!prefersReducedMotion() && 'IntersectionObserver' in window) {
+    const motionObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => entry.target.classList.toggle('is-inview', entry.isIntersecting));
+    }, { threshold: 0.01, rootMargin: '100px 0px' });
+    animatedElements.forEach(element => {
+      element.classList.add('motion-target');
+      motionObserver.observe(element);
+    });
+  }
+
+  // Reveal elements only as they approach the viewport. Without JS they stay visible.
   const revealItems = $$('[data-reveal]');
   const staggerGroups = $$('[data-stagger]');
   staggerGroups.forEach(group => [...group.children].forEach((child, index) => {
     child.style.setProperty('--stagger-index', String(Math.min(index, 6)));
   }));
-  if ('IntersectionObserver' in window && !reduceMotion) {
+  const showInitiallyVisible = element => {
+    const rect = element.getBoundingClientRect();
+    return rect.top < window.innerHeight * 0.92 && rect.bottom > 0;
+  };
+  if (prefersReducedMotion() || !('IntersectionObserver' in window)) {
+    revealItems.forEach(item => item.classList.add('is-visible'));
+    staggerGroups.forEach(group => group.classList.add('is-staggered'));
+  } else {
     const revealObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         entry.target.classList.add('is-visible');
         revealObserver.unobserve(entry.target);
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
-    revealItems.forEach(item => revealObserver.observe(item));
+    }, { threshold: 0.04, rootMargin: '0px 0px -24px 0px' });
+    revealItems.forEach(item => {
+      if (showInitiallyVisible(item)) item.classList.add('is-visible');
+      else revealObserver.observe(item);
+    });
 
     const staggerObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -112,11 +210,11 @@
         entry.target.classList.add('is-staggered');
         staggerObserver.unobserve(entry.target);
       });
-    }, { threshold: 0.13, rootMargin: '0px 0px -25px 0px' });
-    staggerGroups.forEach(group => staggerObserver.observe(group));
-  } else {
-    revealItems.forEach(item => item.classList.add('is-visible'));
-    staggerGroups.forEach(group => group.classList.add('is-staggered'));
+    }, { threshold: 0.03, rootMargin: '0px 0px -18px 0px' });
+    staggerGroups.forEach(group => {
+      if (showInitiallyVisible(group)) group.classList.add('is-staggered');
+      else staggerObserver.observe(group);
+    });
   }
 
   // Active navigation section.
@@ -133,29 +231,12 @@
         if (active) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
       });
-    }, { rootMargin: '-32% 0px -54% 0px', threshold: [0, 0.1, 0.25, 0.5] });
+    }, { rootMargin: '-28% 0px -60% 0px', threshold: [0, 0.12, 0.3, 0.55] });
     navSections.forEach(section => navObserver.observe(section));
   }
 
-  // Subtle hero crystal parallax.
-  const heroVisual = $('#heroVisual');
-  const heroCrystal = $('.hero-crystal', heroVisual || document);
-  if (heroVisual && heroCrystal && finePointer && !reduceMotion) {
-    heroVisual.addEventListener('pointermove', event => {
-      const rect = heroVisual.getBoundingClientRect();
-      const x = (event.clientX - rect.left) / rect.width - 0.5;
-      const y = (event.clientY - rect.top) / rect.height - 0.5;
-      heroCrystal.style.setProperty('--mx', `${(x * 15).toFixed(1)}px`);
-      heroCrystal.style.setProperty('--my', `${(y * 13).toFixed(1)}px`);
-    });
-    heroVisual.addEventListener('pointerleave', () => {
-      heroCrystal.style.setProperty('--mx', '0px');
-      heroCrystal.style.setProperty('--my', '0px');
-    });
-  }
-
-  // Cursor spotlight for cards.
-  if (finePointer && !reduceMotion) {
+  // Cursor spotlight and slight 3D tilt are desktop-only enhancements.
+  if (finePointerQuery.matches && !prefersReducedMotion()) {
     $$('[data-spotlight]').forEach(card => {
       card.addEventListener('pointermove', event => {
         const rect = card.getBoundingClientRect();
@@ -167,16 +248,13 @@
       });
       card.addEventListener('pointerleave', () => card.classList.remove('is-spotlit'));
     });
-  }
 
-  // Gentle 3D card tilt, limited to a few degrees.
-  if (finePointer && !reduceMotion) {
     $$('[data-tilt]').forEach(card => {
       card.addEventListener('pointermove', event => {
         const rect = card.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width - 0.5;
-        const y = (event.clientY - rect.top) / rect.height - 0.5;
-        card.style.transform = `perspective(900px) rotateY(${(x * 3).toFixed(2)}deg) rotateX(${(-y * 3).toFixed(2)}deg) translateY(-3px)`;
+        const x = (event.clientX - rect.left) / rect.width - .5;
+        const y = (event.clientY - rect.top) / rect.height - .5;
+        card.style.transform = `perspective(900px) rotateY(${(x * 2.2).toFixed(2)}deg) rotateX(${(-y * 2.2).toFixed(2)}deg)`;
       });
       card.addEventListener('pointerleave', () => card.style.removeProperty('transform'));
     });
@@ -197,15 +275,15 @@
   };
   const formulaButtons = $$('[data-formula-part]');
   formulaButtons.forEach(button => button.addEventListener('click', () => {
-    const part = button.dataset.formulaPart;
-    const details = formulaContent[part];
+    const details = formulaContent[button.dataset.formulaPart];
+    if (!details) return;
     formulaButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
     $('#formulaExplainIcon').textContent = details.icon;
     $('#formulaExplainTitle').textContent = details.title;
     $('#formulaExplainText').textContent = details.text;
   }));
 
-  // Three-photo reaction story: the photos stay in place; the active stage and note change.
+  // Three photo stages. The controls sit above the cards and the photo sequence remains in place.
   const reactionCards = $$('[data-reaction-card]');
   const reactionButtons = $$('[data-reaction-select]');
   const reactionInsight = $('#reactionInsight');
@@ -215,16 +293,16 @@
     'Железо окисляется до Fe²⁺, а ионы Cu²⁺ восстанавливаются до металлической меди.',
     'Красноватая медь оседает на гвозде, а в растворе образуется сульфат железа(II).'
   ];
-  let activeReaction = 0;
   let reactionManualUntil = 0;
   const setReaction = (index, manual = false) => {
     const next = clamp(Number(index), 0, 2);
-    activeReaction = next;
-    if (manual) reactionManualUntil = performance.now() + 1400;
+    if (manual) reactionManualUntil = performance.now() + 2200;
     reactionCards.forEach((card, cardIndex) => {
       const active = cardIndex === next;
       card.classList.toggle('is-active', active);
-      card.setAttribute('aria-current', active ? 'step' : 'false');
+      card.setAttribute('aria-pressed', String(active));
+      if (active) card.setAttribute('aria-current', 'step');
+      else card.removeAttribute('aria-current');
     });
     reactionButtons.forEach((button, buttonIndex) => {
       const active = buttonIndex === next;
@@ -232,7 +310,7 @@
       button.setAttribute('aria-pressed', String(active));
     });
     if (reactionInsight) reactionInsight.textContent = reactionNotes[next];
-    if (reactionMeter) reactionMeter.style.width = `${((next + 1) / 3) * 100}%`;
+    if (reactionMeter) reactionMeter.style.transform = `scaleX(${(next + 1) / 3})`;
   };
   reactionButtons.forEach(button => button.addEventListener('click', () => setReaction(button.dataset.reactionSelect, true)));
   reactionCards.forEach(card => {
@@ -250,46 +328,63 @@
       const visible = entries.filter(entry => entry.isIntersecting)
         .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
       if (visible) setReaction(visible.target.dataset.reactionCard);
-    }, { threshold: [0.25, 0.42, 0.6], rootMargin: '-15% 0px -25% 0px' });
+    }, { threshold: [0.2, 0.42, 0.62], rootMargin: '-12% 0px -32% 0px' });
     reactionCards.forEach(card => reactionObserver.observe(card));
   }
   setReaction(0);
 
-  // Hydrated / anhydrous copper sulfate visual model.
+  // Hydration model starts with white anhydrous CuSO4, so the first “add water” tap has an effect.
   const hydrationVisual = $('#hydrationVisual');
   const hydrationStatus = $('#hydrationStatus');
   const hydrationDescription = $('#hydrationDescription');
   const sampleLabel = $('#sampleLabel');
+  const hydrationEquation = $('#hydrationEquation');
   const dehydrateButton = $('#dehydrateBtn');
   const rehydrateButton = $('#rehydrateBtn');
   let hydrationTransitionTimer = 0;
+  let lastHydrationState = false;
   const setHydrationState = (hydrated, animate = true) => {
     if (!hydrationVisual) return;
+    const changed = hydrated !== lastHydrationState;
     window.clearTimeout(hydrationTransitionTimer);
-    hydrationVisual.classList.remove('is-transitioning');
+    hydrationVisual.classList.remove('is-transitioning', 'is-adding-water', 'flash-state');
     hydrationVisual.classList.toggle('is-white', !hydrated);
     hydrationVisual.dataset.state = hydrated ? 'hydrated' : 'anhydrous';
-    if (animate && !reduceMotion) {
-      // Brief intermediate wet-crystal stage makes the change feel continuous.
+    lastHydrationState = hydrated;
+    if (animate && changed && !prefersReducedMotion()) {
       hydrationVisual.classList.add('is-transitioning');
-      hydrationTransitionTimer = window.setTimeout(() => hydrationVisual.classList.remove('is-transitioning'), 680);
+      if (hydrated) hydrationVisual.classList.add('is-adding-water');
+      hydrationTransitionTimer = window.setTimeout(() => hydrationVisual.classList.remove('is-transitioning', 'is-adding-water'), 850);
+      requestAnimationFrame(() => hydrationVisual.classList.add('flash-state'));
     }
     if (hydrationStatus) hydrationStatus.textContent = hydrated ? 'Синий кристаллогидрат' : 'Белый безводный сульфат меди';
     if (hydrationDescription) hydrationDescription.textContent = hydrated
-      ? 'Пять молекул кристаллизационной воды входят в структуру кристалла — поэтому пентагидрат имеет характерный синий цвет.'
-      : 'Безводный CuSO₄ — белое вещество. При соединении с водой он снова образует синий пентагидрат.';
+      ? 'Пять молекул кристаллизационной воды входят в структуру пентагидрата. Поэтому кристаллы имеют насыщенный синий цвет.'
+      : 'Безводный CuSO₄ — белое вещество. При добавлении воды он снова образует синий пентагидрат.';
     if (sampleLabel) sampleLabel.innerHTML = hydrated
       ? 'CuSO₄·5H₂O <span>ПЕНТАГИДРАТ</span>'
       : 'CuSO₄ <span>БЕЗВОДНЫЙ СУЛЬФАТ</span>';
+    if (hydrationEquation) hydrationEquation.textContent = hydrated ? 'CuSO₄·5H₂O' : 'CuSO₄';
     dehydrateButton?.setAttribute('aria-pressed', String(!hydrated));
     rehydrateButton?.setAttribute('aria-pressed', String(hydrated));
-    hydrationVisual.classList.remove('flash-state');
-    if (animate && !reduceMotion) {
-      void hydrationVisual.offsetWidth;
-      hydrationVisual.classList.add('flash-state');
-    }
   };
   dehydrateButton?.addEventListener('click', () => setHydrationState(false));
   rehydrateButton?.addEventListener('click', () => setHydrationState(true));
-  setHydrationState(true, false);
+  setHydrationState(false, false);
+
+  // Share the result when supported; otherwise copy the current page URL.
+  const shareButton = $('#shareButton');
+  shareButton?.addEventListener('click', async () => {
+    const shareData = { title: document.title, text: 'Почему медный купорос синий? Посмотри на формулу, свойства и реакции.', url: window.location.href };
+    if (navigator.share) {
+      try { await navigator.share(shareData); } catch (error) { if (error?.name !== 'AbortError') console.warn('Share unavailable', error); }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      shareButton.textContent = 'Ссылка скопирована ✓';
+    } catch {
+      shareButton.textContent = 'Скопируй адрес из строки браузера';
+    }
+  });
 })();
